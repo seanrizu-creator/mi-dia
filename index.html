@@ -162,6 +162,9 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:44px}
 #pausa{position:fixed;z-index:14;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);width:min(520px,calc(100% - 24px));padding:16px 18px;border-radius:22px;background:#1b1e17;border:1px solid rgba(200,241,53,.45);box-shadow:0 18px 40px -10px rgba(0,0,0,.8)}
 #pausa p{margin:0 0 12px}
 @media(max-width:600px){.stl{margin-left:0}}
+.rt{color:var(--ac);font-weight:800}
+.wk{margin:0;padding:0}.wk li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:14px;font-size:15px}
+.wk li span{color:var(--mute);font-weight:600}.wk li.on{background:var(--acs);box-shadow:inset 0 0 0 1px rgba(200,241,53,.4)}.wk li.on span{color:var(--ac)}
 .top{padding-top:env(safe-area-inset-top)}
 #lock{position:fixed;inset:0;z-index:20;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px max(6vw,20px);overflow:auto;background:radial-gradient(900px 500px at 80% 0%,rgba(200,241,53,.28),transparent 62%),#0b0c0a}
 #lock[hidden]{display:none}
@@ -184,7 +187,7 @@ input[type=range]{width:100%;accent-color:var(--ac);min-height:44px}
 <p class="in note" id="estado"></p>
 <script>
 {
-const DEF_SCHED=[["06:00","Levantarme","Agua, sin celular"],["06:15","Ejercicio","Mínimo 30 minutos"],["07:15","Ducha y desayuno",""],["07:45","Trabajo profundo","Lo que genera dinero: anuncios, ofertas, guiones. Celular en silencio"],["10:45","Métricas 1","Apagar lo que pierde, escalar lo que gana"],["11:15","Producción","Flujos, edición, páginas"],["13:00","Almuerzo","Descanso de verdad"],["14:00","Segundo bloque","Investigar productos o seguir produciendo"],["16:00","Superficial","WhatsApp, soporte y pendientes chicos, todo junto"],["17:00","Métricas 2 y cierre","Revisar y escoger las 3 de mañana"],["17:30","Vida personal","Fin del trabajo"]];
+const DEF_SCHED=[["06:00","Levantarme","Agua, sin celular"],["06:15","Ejercicio","1 hora"],["07:15","Ducha y desayuno",""],["07:45","Trabajo profundo","Lo que genera dinero: anuncios, ofertas, guiones. Celular en silencio"],["10:45","Métricas 1","Apagar lo que pierde, escalar lo que gana"],["11:15","Producción","Flujos, edición, páginas"],["13:00","Almuerzo","Descanso de verdad"],["14:00","Segundo bloque","Investigar productos o seguir produciendo"],["16:00","Superficial","WhatsApp, soporte y pendientes chicos, todo junto"],["17:00","Métricas 2 y cierre","Revisar y escoger las 3 de mañana"],["17:30","Vida personal","Fin del trabajo"]];
 const DEF_HAB=["Sin celular la 1.ª hora","Ejercicio","8 vasos de agua","Pausas para moverme","Dormir 7 h o más"];
 const FR=["Una sola cosa a la vez. Termínala antes de abrir otra.","Lo que haces en las primeras tres horas decide el día.","No revises nada hasta terminar lo primero de la lista.","Tu energía es limitada: gástala en lo que mueve el negocio.","Si no está en el horario, hoy no existe.","Hecho es mejor que perfecto. Publica y ajusta.","Respira lento tres veces antes de empezar cada bloque.","El celular lejos de la mano; cerca solo en el bloque de mensajes.","Cuando te distraigas, vuelve sin regañarte. Volver es la habilidad.","Toma agua ahora. Muchas veces el cansancio es sed.","Muévete cinco minutos cada hora. El cuerpo sostiene la cabeza.","Decide una vez, no cien: sigue el plan que hiciste anoche.","Pregúntate cada hora: ¿esto me acerca a la meta de la semana?","Empieza por la parte más fácil de la tarea difícil.","Un bloque bien hecho vale más que un día entero a medias.","Los resultados vienen de repetir lo básico muchos días seguidos.","Termina el día con la mesa limpia y el mañana escrito.","Di que no a lo que no está en tu lista de hoy.","Mira los números a su hora, no cada vez que te da ansiedad.","La claridad llega haciendo, no pensando más.","Pon un temporizador y trabaja hasta que suene.","Come liviano al mediodía para no apagarte en la tarde.","Sal unos minutos a la luz del sol: despierta el cuerpo.","Si algo toma menos de dos minutos, hazlo ahora.","Hoy no tienes que hacerlo todo. Solo las tres.","Cierra las pestañas que no uses. Menos ruido, más foco.","Antes de abrir WhatsApp, decide qué vas a buscar ahí.","Cuando baje la energía, camina o cambia de lugar, no de tarea.","Lo importante casi nunca es urgente. Protégelo.","Dormir bien también es parte del trabajo.","Empieza. El ánimo llega después de empezar."];
 const frase=d=>FR[Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,0))/864e5)%FR.length];
@@ -196,8 +199,20 @@ const monday=d=>addDays(d,-((d.getDay()+6)%7));
 const mins=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return (h||0)*60+(m||0)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DEF_STEPS={"Levantarme":["Tomar agua","10 min de sol","5 min de respiración","3 agradecimientos"],"Trabajo profundo":["Escribir mi plan si… entonces…"],"Métricas y cierre":["Anotar 1 avance del día"],"Métricas 2 y cierre":["Anotar 1 avance del día"],"Vida personal":["20 min de caminata afuera","Un mensaje amable a alguien"]};
+const DEF_RUT={
+"1":{t:"Fuerza A · cuerpo completo",e:["Calentar 8 min: saltos suaves, círculos de brazos, sentadillas sin peso","Sentadilla goblet · 4×8–12","Press de pecho en el piso · 4×8–12","Remo a una mano · 4×10–12 por lado","Peso muerto rumano · 3×10–12","Press de hombros de pie · 3×8–12","Plancha · 3×40 s","Estirar 5 min"]},
+"2":{t:"Cardio suave + movilidad",e:["Calentar 5 min caminando","Caminata rápida o trote suave · 40 min (puedes hablar, pero no cantar)","Movilidad de cadera y espalda · 10 min","Estirar 5 min"]},
+"3":{t:"Fuerza B · cuerpo completo",e:["Calentar 8 min","Sentadilla búlgara · 3×8–12 por pierna","Remo inclinado con dos mancuernas · 4×8–12","Flexiones de pecho · 4 series, deja 2 en reserva","Puente de glúteo con mancuerna · 3×12–15","Elevaciones laterales · 3×12–15","Curl de bíceps · 3×10–12","Plancha lateral · 3×30 s por lado","Estirar 5 min"]},
+"4":{t:"Intervalos + core",e:["Calentar 8 min","Intervalos · 10 rondas: 30 s fuerte (burpees, sentadilla con salto o trote rápido) + 60 s suave","Thrusters con mancuernas · 3×10","Dead bug · 3×10 por lado","Plancha · 3×40 s","Movilidad · 10 min"]},
+"5":{t:"Fuerza C · cuerpo completo",e:["Calentar 8 min","Peso muerto con mancuernas · 4×6–10","Flexiones con pies elevados · 3 series, deja 2 en reserva","Zancadas caminando · 3×10 por pierna","Press Arnold · 3×8–12","Remo a una mano · 3×10–12 por lado","Extensión de tríceps sobre la cabeza · 3×10–12","Pullover con mancuerna · 3×10–12","Estirar 5 min"]},
+"6":{t:"Larga y afuera",e:["Caminata larga, bici o deporte al aire libre · 50–60 min","Estirar 10 min"]},
+"0":{t:"Descanso activo",e:["Caminar suave · 20–30 min","Estiramiento o yoga suave · 15 min"]}};
+const cloneRut=()=>JSON.parse(JSON.stringify(DEF_RUT));
+const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const isEx=b=>/ejercicio/i.test(b&&b.n||"");
+const dowOf=k=>k?new Date(k+"T12:00:00").getDay():new Date().getDay();
 const PREG=["¿A quién le puedo escribir algo amable mañana?","¿Qué me dio energía hoy y qué me la quitó?","¿Qué haría distinto si empezara el día otra vez?","¿Qué decisión estoy postergando?","¿Qué funcionó hoy que debería repetir?","¿Qué me preocupa y qué parte depende de mí?","¿De qué estoy orgulloso hoy?","¿Qué aprendí de un cliente o de un anuncio hoy?","¿Qué puedo dejar de hacer?","¿Qué momento de hoy quiero recordar?","¿Qué me acercó hoy a la meta de la semana?","¿Qué hice hoy solo por costumbre y no sirve?"];
-const fresh=()=>({schedule:DEF_SCHED.map(([t,n,d])=>({t,n,d,s:[...(DEF_STEPS[n]||[])]})),habits:[...DEF_HAB],htarget:{"8 vasos de agua":8,"Pausas para moverme":6},pausa:45,pausaDe:"07:45",pausaA:"17:30",days:{},weeks:{},goals:[{t:"",p:0}]});
+const fresh=()=>({schedule:DEF_SCHED.map(([t,n,d])=>({t,n,d,s:[...(DEF_STEPS[n]||[])]})),habits:[...DEF_HAB],htarget:{"8 vasos de agua":8,"Pausas para moverme":6},pausa:45,pausaDe:"07:45",pausaA:"17:30",rutina:cloneRut(),days:{},weeks:{},goals:[{t:"",p:0}]});
 const LS="midia-v1";
 let S=fresh(),view="hoy",ref=null,cloud=false,resetAsk=false;
 try{const l=JSON.parse(localStorage.getItem(LS));if(l&&l.days)S=Object.assign(fresh(),l)}catch(e){}
@@ -212,16 +227,17 @@ const hcount=(d,h)=>{const v=d&&d.habits?d.habits[h]:0;return v===true?tgt(h):(+
 const hdone=(d,h)=>!!d&&!!d.habits&&(d.habits[h]===true||hcount(d,h)>=tgt(h));
 function hstreak(h){const now=new Date();let n=0,i=hdone(S.days[key(now)],h)?0:1;
   for(;;i++){if(hdone(S.days[key(addDays(now,-i))],h))n++;else break}return n}
-function migrate(){if(S.v2)return;const t=key(new Date());
+function migrate(){if(!S.v3){if(!S.rutina)S.rutina=cloneRut();S.schedule.forEach(b=>{if(isEx(b)&&(!b.d||/30 minutos/.test(b.d)))b.d="1 hora"});S.v3=1}
+  if(S.v2)return;const t=key(new Date());
   S.schedule.forEach(b=>{if(!b.s)b.s=[...(DEF_STEPS[b.n]||[])]});
   S.htarget=S.htarget||{};if(S.habits.includes("Pausas para moverme")&&!S.htarget["Pausas para moverme"])S.htarget["Pausas para moverme"]=6;
   if(S.pausa==null)S.pausa=45;S.pausaDe=S.pausaDe||"07:45";S.pausaA=S.pausaA||"17:30";S.stepsFrom=S.stepsFrom||t;S.v2=1}
-const stepsOf=b=>b.s||[];
+const stepsOf=(b,k)=>isEx(b)&&S.rutina?((S.rutina[dowOf(k)]||{}).e||[]):(b.s||[]);
 function score(k){const d=S.days[k];if(!d)return null;
   const tk=d.tasks.filter(t=>t.t.trim()),useSt=!S.stepsFrom||k>=S.stepsFrom,st=d.st||{};
-  const nSt=useSt?S.schedule.reduce((n,b)=>n+stepsOf(b).length,0):0;
+  const nSt=useSt?S.schedule.reduce((n,b)=>n+stepsOf(b,k).length,0):0;
   const total=tk.length+S.schedule.length+S.habits.length+nSt;if(!total)return 0;
-  const dSt=useSt?S.schedule.reduce((n,b,i)=>n+stepsOf(b).filter((s,j)=>st[i+":"+j]).length,0):0;
+  const dSt=useSt?S.schedule.reduce((n,b,i)=>n+stepsOf(b,k).filter((s,j)=>st[i+":"+j]).length,0):0;
   const done=dSt+tk.filter(t=>t.d).length+S.schedule.filter((b,i)=>d.blocks[i]).length+S.habits.filter(h=>hdone(d,h)).length;
   return Math.round(done/total*100)}
 function streak(){const now=new Date();let n=0,i=(score(key(now))??0)>=70?0:1;
@@ -279,7 +295,7 @@ function vHoy(){const now=new Date(),k=key(now),d=day(k),cb=curBlock(now),eve=no
   const order=S.schedule.map((b,i)=>({...b,i})).sort((a,b)=>mins(a.t)-mins(b.t));
   const sched=order.map(b=>`<li class="${cb&&cb.i===b.i?"now":""} ${d.blocks[b.i]?"ok":""}">
     <span class="t">${esc(b.t)}</span>
-    <div><div class="n">${esc(b.n)}${cb&&cb.i===b.i?`<span class="tag">Ahora</span>`:""}</div>${b.d?`<div class="d">${esc(b.d)}</div>`:""}${cb&&cb.i===b.i&&!d.blocks[b.i]?`<button class="play" data-act="foco" data-i="${b.i}">▶ Enfocarme</button>`:""}${stTog(b,d,cb)}</div>
+    <div><div class="n">${esc(b.n)}${cb&&cb.i===b.i?`<span class="tag">Ahora</span>`:""}</div>${isEx(b)&&S.rutina?`<div class="d"><b class="rt">Hoy: ${esc((S.rutina[now.getDay()]||{}).t||"")}</b>${b.d?" · "+esc(b.d):""}</div>`:b.d?`<div class="d">${esc(b.d)}</div>`:""}${cb&&cb.i===b.i&&!d.blocks[b.i]?`<button class="play" data-act="foco" data-i="${b.i}">▶ Enfocarme</button>`:""}${stTog(b,d,cb)}</div>
     <button class="chk ${d.blocks[b.i]?"on":""}" data-act="blk" data-i="${b.i}" aria-label="Marcar ${esc(b.n)}">${d.blocks[b.i]?"✓":""}</button>${stList(b,d,cb)}</li>`).join("");
   const tasks=d.tasks.map((t,i)=>`<div class="task ${t.d?"ok":""}"><span class="num">${i+1}</span>
     <input type="text" data-in="task" data-i="${i}" value="${esc(t.t)}" placeholder="${["La más importante (la que más mueve el negocio)","Segunda","Tercera"][i]}">${t.m&&!t.d?`<span class="mv">mañana</span>`:""}
@@ -313,10 +329,22 @@ function vSemana(){const now=new Date(),wk=week(key(monday(now)));
   const goals=S.goals.map((x,i)=>`<div class="goal"><input type="text" data-in="goal" data-i="${i}" value="${esc(x.t)}" placeholder="Meta grande (ej.: vender 100 al mes)"><input type="range" min="0" max="100" step="5" value="${x.p}" data-in="gp" data-i="${i}" aria-label="Avance"><output id="gp${i}">${x.p}%</output><button class="del" data-act="gdel" data-i="${i}" aria-label="Borrar meta">×</button></div>`).join("");
   return `<div class="grid"><section><div class="box"><h2>3 metas de esta semana</h2><p class="hint">Defínelas el domingo. Todo lo del día debería empujar alguna.</p>${g}</div>
   <div class="box"><h2>Últimos 14 días</h2><p class="hint">Verde = día con 70 % o más.</p><div class="strip">${days.join("")}</div><p class="hint" style="margin-top:12px">Racha actual: <b>${streak()}</b></p></div>
+  ${semanaEj(now)}
   <div class="box"><h2>Tus hábitos</h2><p class="hint">Cada cuadro es un día de las últimas 5 semanas. Verde = cumplido.</p>${habStats(now)}</div>
   <div class="box"><h2>Tu diario</h2><p class="hint">Lo que escribiste los últimos días.</p><div class="dia">${diarioLista(now)}</div></div></section>
   <aside><div class="box"><h2>Metas grandes</h2><p class="hint">Lo que quieres lograr en los próximos 3 meses. Mueve la barra según avances.</p>${goals}<button class="btn ghost" data-act="gadd">+ Agregar meta</button></div></aside></div>`}
 
+let rDay=null;
+function rutBox(){if(!S.rutina)return "";const sel=rDay??new Date().getDay(),r=S.rutina[sel]||(S.rutina[sel]={t:"",e:[]});
+  return `<div class="box"><h2>Rutina de ejercicio</h2><p class="hint">Cada día tiene su rutina. En Hoy aparece como pasos del bloque Ejercicio.</p>
+  <div class="chips" style="margin-bottom:14px">${[1,2,3,4,5,6,0].map(n=>`<button class="chip ${n===sel?"on":""}" data-act="rdia" data-i="${n}">${DIAS[n].slice(0,3)}</button>`).join("")}</div>
+  <input type="text" data-in="rt" value="${esc(r.t)}" placeholder="Nombre del día (ej.: Fuerza A)" style="margin-bottom:10px">
+  ${r.e.map((x,j)=>`<div class="task"><span class="num">•</span><input type="text" data-in="re" data-j="${j}" value="${esc(x)}"><button class="del" data-act="redel" data-j="${j}" aria-label="Quitar ejercicio">×</button></div>`).join("")}
+  <div class="row"><input type="text" id="newEj" placeholder="Nuevo ejercicio (ej.: Sentadilla · 3×10)" style="flex:1"><button class="btn ghost" data-act="readd">Agregar</button></div>
+  ${resetAsk==="rut"?`<div class="row" style="margin-top:12px"><button class="btn warn" data-act="rres2">Sí, volver a la rutina base</button><button class="btn ghost" data-act="reset0">Cancelar</button></div>`:`<button class="lnk" data-act="rres" style="margin-top:10px;padding:0">Volver a la rutina base</button>`}</div>`}
+function semanaEj(now){if(!S.rutina)return "";const td=now.getDay();
+  return `<div class="box"><h2>Tu semana de ejercicio</h2><p class="hint">1 hora al día. Fuerza 3 días con todo el cuerpo, cardio 2 y uno largo afuera. En fuerza: termina cada serie dejando 1 o 2 repeticiones en reserva, y sube el peso cuando completes el máximo de repeticiones en todas las series.</p>
+  <ul class="wk">${[1,2,3,4,5,6,0].map(n=>`<li class="${n===td?"on":""}"><span>${DIAS[n]}</span><b>${esc((S.rutina[n]||{}).t||"—")}</b></li>`).join("")}</ul></div>`}
 function vManana(){const now=new Date(),tk=addDays(now,1),t=day(key(tk));t.more=t.more||[];
   const vag=[...t.tasks,...t.more].map(x=>x.t.trim()).filter(x=>x&&x.split(/\s+/).length<=2);
   const f=tk.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"});
@@ -340,11 +368,12 @@ function vCierre(){const now=new Date(),d=day(key(now));
   <button class="btn" data-act="close">${d.closed?"Día cerrado ✓":"Cerrar el día"}</button></aside></div>`}
 
 function vAjustes(){const rows=S.schedule.map((b,i)=>`<div class="ed"><input type="time" data-in="st" data-i="${i}" value="${esc(b.t)}" aria-label="Hora"><input type="text" data-in="sn" data-i="${i}" value="${esc(b.n)}" placeholder="Bloque"><input class="dsc" type="text" data-in="sd" data-i="${i}" value="${esc(b.d)}" placeholder="Qué haces"><button class="del" data-act="sdel" data-i="${i}" aria-label="Borrar bloque">×</button></div>
-    <button class="lnk" data-act="sedit" data-i="${i}">${edB===i?"▴":"▾"} Pasos de ${esc(b.n||"este bloque")} (${stepsOf(b).length})</button>
+    ${isEx(b)?`<p class="hint" style="margin:-2px 0 12px">Sus pasos son la rutina de cada día: la cambias en "Rutina de ejercicio".</p>`:`<button class="lnk" data-act="sedit" data-i="${i}">${edB===i?"▴":"▾"} Pasos de ${esc(b.n||"este bloque")} (${stepsOf(b).length})</button>
     ${edB===i?`<div class="sted">${stepsOf(b).map((x,j)=>`<div class="task"><span class="num">•</span><input type="text" data-in="ss" data-i="${i}" data-j="${j}" value="${esc(x)}"><button class="del" data-act="ssdel" data-i="${i}" data-j="${j}" aria-label="Quitar paso">×</button></div>`).join("")}
-      <div class="row"><input type="text" id="newStep" placeholder="Nuevo paso (ej.: 5 min de respiración)" style="flex:1"><button class="btn ghost" data-act="ssadd" data-i="${i}">Agregar</button></div></div>`:""}`).join("");
+      <div class="row"><input type="text" id="newStep" placeholder="Nuevo paso (ej.: 5 min de respiración)" style="flex:1"><button class="btn ghost" data-act="ssadd" data-i="${i}">Agregar</button></div></div>`:""}`}`).join("");
   const hab=S.habits.map((h,i)=>`<div class="hrow"><span class="hn">${esc(h)}</span><span class="stp"><button data-act="htg" data-i="-1" data-h="${esc(h)}" aria-label="Bajar meta">−</button><b>${tgt(h)<2?"Sí/No":tgt(h)+" al día"}</b><button data-act="htg" data-i="1" data-h="${esc(h)}" aria-label="Subir meta">+</button></span><button class="del" data-act="hdel" data-i="${i}" aria-label="Quitar hábito">×</button></div>`).join("");
   return `<div class="grid"><section><div class="box"><h2>Mi horario</h2><p class="hint">Cambia horas y bloques a tu medida. Se ordenan por hora solos. Cada bloque puede tener pasos que se despliegan en Hoy.</p>${rows}<button class="btn ghost" data-act="sadd">+ Agregar bloque</button></div>
+  ${rutBox()}
   <div class="box"><h2>Pausas para moverte</h2><p class="hint">Estar sentado mucho rato sube el cansancio. Cada cierto tiempo la app te avisa que camines 5 minutos. Avisa mientras la app esté abierta (en el PC, aunque esté atrás de otras ventanas).</p>
   <div class="chips">${[[0,"Apagado"],[30,"Cada 30 min"],[45,"Cada 45 min"],[60,"Cada 60 min"]].map(([v,t])=>`<button class="chip ${S.pausa===v?"on":""}" data-act="pz" data-i="${v}">${t}</button>`).join("")}</div>
   ${S.pausa?`<div class="row" style="margin-top:14px"><span class="hint" style="margin:0">De</span><input type="time" data-in="pde" value="${esc(S.pausaDe)}" style="width:130px"><span class="hint" style="margin:0">a</span><input type="time" data-in="pa" value="${esc(S.pausaA)}" style="width:130px"></div>
@@ -362,7 +391,7 @@ function vAjustes(){const rows=S.schedule.map((b,i)=>`<div class="ed"><input typ
   <textarea id="bin" placeholder="Pega aquí un respaldo para restaurarlo" style="margin-top:14px"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn ghost" data-act="bload">Restaurar</button><span id="bmsg" class="hint" style="margin:0"></span></div></div>
   <div class="box"><h2>Volver al horario base</h2><p class="hint">Recupera el horario y los hábitos de ejemplo. Tus días guardados no se borran.</p>
-  ${resetAsk?`<div class="row"><button class="btn warn" data-act="reset2">Sí, volver al base</button><button class="btn ghost" data-act="reset0">Cancelar</button></div>`:`<button class="btn ghost" data-act="reset">Volver al base</button>`}</div></aside></div>`}
+  ${resetAsk===true?`<div class="row"><button class="btn warn" data-act="reset2">Sí, volver al base</button><button class="btn ghost" data-act="reset0">Cancelar</button></div>`:`<button class="btn ghost" data-act="reset">Volver al base</button>`}</div></aside></div>`}
 
 function showInicio(){const now=new Date(),d=day(key(now)),el=$("inicio");if(d.started){el.hidden=true;return}
   const tk=d.tasks.filter(t=>t.t.trim()),f=now.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"});
@@ -457,11 +486,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="nperm"){if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(()=>render());return}
   if(a==="movok"||a==="movlat"){lsW(MK,a==="movok"?Date.now():Date.now()-(S.pausa-10)*6e4);$("pausa").hidden=true;
     if(a==="movlat")return;const h=S.habits.find(x=>/pausa|mover/i.test(x));if(h)d.habits[h]=tgt(h)>1?Math.min(tgt(h),hcount(d,h)+1):true}
-  else if(a==="stp"){d.st=d.st||{};const k=i+":"+j;d.st[k]=!d.st[k];const s=stepsOf(S.schedule[i]);if(s.length&&s.every((x,q)=>d.st[i+":"+q]))d.blocks[i]=true}
+  else if(a==="stp"){d.st=d.st||{};const k=i+":"+j;d.st[k]=!d.st[k];const s=stepsOf(S.schedule[i]);if(s.length&&s.every((x,q)=>d.st[i+":"+q])){d.blocks[i]=true;if(isEx(S.schedule[i])){const h=S.habits.find(x=>/ejercicio/i.test(x));if(h)d.habits[h]=tgt(h)>1?tgt(h):true}}}
+  else if(a==="rdia"){rDay=i;render();return}
+  else if(a==="readd"){const v=$("newEj").value.trim();if(!v)return;S.rutina[rDay??now.getDay()].e.push(v)}
+  else if(a==="redel")S.rutina[rDay??now.getDay()].e.splice(j,1);
+  else if(a==="rres"){resetAsk="rut";render();return}
+  else if(a==="rres2"){S.rutina=cloneRut();resetAsk=false}
   else if(a==="ssadd"){const v=$("newStep").value.trim();if(!v)return;(S.schedule[i].s=stepsOf(S.schedule[i])).push(v)}
   else if(a==="ssdel"){S.schedule[i].s.splice(j,1);const st=d.st||{},ns={};Object.keys(st).forEach(k=>{const[x,y]=k.split(":").map(Number);if(x!==i||y<j)ns[k]=st[k];else if(y>j)ns[x+":"+(y-1)]=st[k]});d.st=ns}
   else if(a==="pz"){S.pausa=i;lsW(MK,Date.now());const el=$("pausa");if(el)el.hidden=true}
-  if(["movok","stp","ssadd","ssdel","pz"].includes(a)){persist();render();return}
+  if(["movok","stp","ssadd","ssdel","pz","readd","redel","rres2"].includes(a)){persist();render();return}
   if(a==="inst"){DK.install.state().then(st=>st==="installed"&&DK.install.open?DK.install.open():DK.install.request()).then(()=>DK.install.state()).then(accessBtn).catch(()=>{});return}
   if(a==="nreq"){DK.permissions.request(["notifications"]).then(m=>{notifSt=m.notifications;render();nightPing()}).catch(()=>{});return}
   if(a==="nman"){DK.permissions.manage().then(()=>DK.permissions.state("notifications")).then(s=>{notifSt=s;render()}).catch(()=>{});return}
@@ -514,9 +548,11 @@ document.addEventListener("input",e=>{const el=e.target,w=el.dataset.in;if(!w)re
   else if(w==="jsi"){jr(d).si=v;if(v.trim().length>8)autoStep(d,/entonces/i)}
   else if(w==="jap")jr(d).ap=v;else if(w==="jq")jr(d).q=v;
   else if(w==="ss")S.schedule[i].s[+el.dataset.j]=v;
+  else if(w==="rt")S.rutina[rDay??now.getDay()].t=v;
+  else if(w==="re")S.rutina[rDay??now.getDay()].e[+el.dataset.j]=v;
   else if(w==="pde")S.pausaDe=v;else if(w==="pa")S.pausaA=v;
   persist()});
-document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const m={newHab:"hadd",newTm:"tmadd",newMore:"madd",newStep:"ssadd"}[e.target.id];if(m)document.querySelector(`[data-act="${m}"]`).click()});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const m={newHab:"hadd",newTm:"tmadd",newMore:"madd",newStep:"ssadd",newEj:"readd"}[e.target.id];if(m)document.querySelector(`[data-act="${m}"]`).click()});
 setInterval(()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))header();else render();nightPing()},60000);
 const PK="midia-pin",lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 async function hash(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("midia:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -575,7 +611,7 @@ function pinBox(){const pm=lsGet("midia-pinmode")||"nunca",o=[["nunca","Recordar
 let bip=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("acceso").innerHTML=`<button class="ib" data-act="pwa">Instalar app</button>`});
 window.addEventListener("appinstalled",()=>{bip=null;$("acceso").innerHTML=""});
-const VERSION="8";
+const VERSION="9";
 if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}
