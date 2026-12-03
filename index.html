@@ -355,11 +355,14 @@ window.addEventListener("online",()=>sync(false));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync(false)});
 setInterval(()=>sync(false),120000);
 function pinBox(){const pm=lsGet("midia-pinmode")||"nunca",o=[["nunca","Recordarlo en este dispositivo"],["dia","Pedirlo una vez al día"],["siempre","Pedirlo cada vez"]];
-  return `<div class="box"><h2>PIN</h2><p class="hint">Elige cuándo te pide el PIN en este dispositivo.</p><div class="chips">${o.map(([v,t])=>`<button class="chip ${pm===v?"on":""}" data-act="pinm" data-v="${v}">${t}</button>`).join("")}</div><button class="btn ghost" data-act="pinchg" style="margin-top:14px">Cambiar PIN</button></div>`}
+  return `<div class="box"><h2>PIN</h2><p class="hint">Elige cuándo te pide el PIN en este dispositivo.</p><div class="chips">${o.map(([v,t])=>`<button class="chip ${pm===v?"on":""}" data-act="pinm" data-v="${v}">${t}</button>`).join("")}</div><button class="btn ghost" data-act="pinchg" style="margin-top:14px">Cambiar PIN</button><p class="hint" style="margin:14px 0 0">Versión ${VERSION} de la app</p></div>`}
 let bip=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("acceso").innerHTML=`<button class="ib" data-act="pwa">Instalar app</button>`});
 window.addEventListener("appinstalled",()=>{bip=null;$("acceso").innerHTML=""});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const VERSION="6";
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 render();
