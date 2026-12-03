@@ -200,13 +200,13 @@ const mins=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return (h||0)
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DEF_STEPS={"Levantarme":["Tomar agua","10 min de sol","5 min de respiración","3 agradecimientos"],"Trabajo profundo":["Escribir mi plan si… entonces…"],"Métricas y cierre":["Anotar 1 avance del día"],"Métricas 2 y cierre":["Anotar 1 avance del día"],"Vida personal":["20 min de caminata afuera","Un mensaje amable a alguien"]};
 const DEF_RUT={
-"1":{t:"Fuerza A · cuerpo completo",e:["Calentar 8 min: saltos suaves, círculos de brazos, sentadillas sin peso","Sentadilla goblet · 4×8–12","Press de pecho en el piso · 4×8–12","Remo a una mano · 4×10–12 por lado","Peso muerto rumano · 3×10–12","Press de hombros de pie · 3×8–12","Plancha · 3×40 s","Estirar 5 min"]},
-"2":{t:"Cardio suave + movilidad",e:["Calentar 5 min caminando","Caminata rápida o trote suave · 40 min (puedes hablar, pero no cantar)","Movilidad de cadera y espalda · 10 min","Estirar 5 min"]},
-"3":{t:"Fuerza B · cuerpo completo",e:["Calentar 8 min","Sentadilla búlgara · 3×8–12 por pierna","Remo inclinado con dos mancuernas · 4×8–12","Flexiones de pecho · 4 series, deja 2 en reserva","Puente de glúteo con mancuerna · 3×12–15","Elevaciones laterales · 3×12–15","Curl de bíceps · 3×10–12","Plancha lateral · 3×30 s por lado","Estirar 5 min"]},
-"4":{t:"Intervalos + core",e:["Calentar 8 min","Intervalos · 10 rondas: 30 s fuerte (burpees, sentadilla con salto o trote rápido) + 60 s suave","Thrusters con mancuernas · 3×10","Dead bug · 3×10 por lado","Plancha · 3×40 s","Movilidad · 10 min"]},
-"5":{t:"Fuerza C · cuerpo completo",e:["Calentar 8 min","Peso muerto con mancuernas · 4×6–10","Flexiones con pies elevados · 3 series, deja 2 en reserva","Zancadas caminando · 3×10 por pierna","Press Arnold · 3×8–12","Remo a una mano · 3×10–12 por lado","Extensión de tríceps sobre la cabeza · 3×10–12","Pullover con mancuerna · 3×10–12","Estirar 5 min"]},
-"6":{t:"Larga y afuera",e:["Caminata larga, bici o deporte al aire libre · 50–60 min","Estirar 10 min"]},
-"0":{t:"Descanso activo",e:["Caminar suave · 20–30 min","Estiramiento o yoga suave · 15 min"]}};
+"1":{t:"Pecho y bíceps",e:["Calentar 8 min: saltos suaves, círculos de brazos, flexiones fáciles","Press de pecho en el piso · 4×8–12","Press inclinado (espalda sobre cojines) · 3×8–12","Aperturas en el piso · 3×12–15","Flexiones · 2 series, deja 2 en reserva","Curl de bíceps · 3×10–12","Curl martillo · 3×10–12","Curl concentrado · 2×12–15","Estirar 5 min"]},
+"2":{t:"Pierna y espalda",e:["Calentar 8 min: sentadillas sin peso, zancadas, círculos de cadera","Sentadilla goblet · 4×8–12","Sentadilla búlgara · 3×8–12 por pierna","Remo a una mano · 4×10–12 por lado","Remo inclinado con dos mancuernas · 3×8–12","Pullover con mancuerna · 3×10–12","Elevación de talones (pantorrilla) · 3×15–20","Estirar 5 min"]},
+"3":{t:"Hombro, tríceps y abdomen",e:["Calentar 8 min: círculos de brazos y hombros, rotaciones","Press de hombros de pie · 4×8–12","Elevaciones laterales · 4×12–15","Pájaros (hombro de atrás) · 3×12–15","Extensión de tríceps sobre la cabeza · 3×10–12","Patada de tríceps · 3×12–15","Plancha · 3×40 s","Dead bug · 3×10 por lado","Estirar 5 min"]},
+"4":{t:"Pecho y espalda",e:["Calentar 8 min","Press de pecho en el piso · 4×8–12","Remo a una mano · 4×10–12 por lado","Flexiones con pies elevados · 3 series, deja 2 en reserva","Remo inclinado con dos mancuernas · 3×8–12","Aperturas en el piso · 3×12–15","Pullover con mancuerna · 3×10–12","Estirar 5 min"]},
+"5":{t:"Pierna y brazos",e:["Calentar 8 min","Peso muerto rumano · 4×8–12","Zancadas caminando · 3×10 por pierna","Puente de glúteo con mancuerna · 3×12–15","Sentadilla goblet · 3×12–15","Curl de bíceps · 3×10–12","Extensión de tríceps sobre la cabeza · 3×10–12","Curl martillo · 2×12–15","Estirar 5 min"]},
+"6":{t:"Hombro, abdomen y cardio",e:["Calentar 8 min","Press Arnold · 3×8–12","Elevaciones laterales · 3×12–15","Pájaros (hombro de atrás) · 3×12–15","Plancha lateral · 3×30 s por lado","Cardio · 20 min de trote, bici o intervalos","Estirar 5 min"]},
+"0":{t:"Descanso activo",e:["Caminata larga afuera · 40–60 min","Estiramiento o yoga suave · 15 min"]}};
 const cloneRut=()=>JSON.parse(JSON.stringify(DEF_RUT));
 const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const isEx=b=>/ejercicio/i.test(b&&b.n||"");
@@ -227,7 +227,8 @@ const hcount=(d,h)=>{const v=d&&d.habits?d.habits[h]:0;return v===true?tgt(h):(+
 const hdone=(d,h)=>!!d&&!!d.habits&&(d.habits[h]===true||hcount(d,h)>=tgt(h));
 function hstreak(h){const now=new Date();let n=0,i=hdone(S.days[key(now)],h)?0:1;
   for(;;i++){if(hdone(S.days[key(addDays(now,-i))],h))n++;else break}return n}
-function migrate(){if(!S.v3){if(!S.rutina)S.rutina=cloneRut();S.schedule.forEach(b=>{if(isEx(b)&&(!b.d||/30 minutos/.test(b.d)))b.d="1 hora"});S.v3=1}
+function migrate(){if(!S.v4){S.rutina=cloneRut();S.v4=1}
+  if(!S.v3){if(!S.rutina)S.rutina=cloneRut();S.schedule.forEach(b=>{if(isEx(b)&&(!b.d||/30 minutos/.test(b.d)))b.d="1 hora"});S.v3=1}
   if(S.v2)return;const t=key(new Date());
   S.schedule.forEach(b=>{if(!b.s)b.s=[...(DEF_STEPS[b.n]||[])]});
   S.htarget=S.htarget||{};if(S.habits.includes("Pausas para moverme")&&!S.htarget["Pausas para moverme"])S.htarget["Pausas para moverme"]=6;
@@ -343,7 +344,7 @@ function rutBox(){if(!S.rutina)return "";const sel=rDay??new Date().getDay(),r=S
   <div class="row"><input type="text" id="newEj" placeholder="Nuevo ejercicio (ej.: Sentadilla · 3×10)" style="flex:1"><button class="btn ghost" data-act="readd">Agregar</button></div>
   ${resetAsk==="rut"?`<div class="row" style="margin-top:12px"><button class="btn warn" data-act="rres2">Sí, volver a la rutina base</button><button class="btn ghost" data-act="reset0">Cancelar</button></div>`:`<button class="lnk" data-act="rres" style="margin-top:10px;padding:0">Volver a la rutina base</button>`}</div>`}
 function semanaEj(now){if(!S.rutina)return "";const td=now.getDay();
-  return `<div class="box"><h2>Tu semana de ejercicio</h2><p class="hint">1 hora al día. Fuerza 3 días con todo el cuerpo, cardio 2 y uno largo afuera. En fuerza: termina cada serie dejando 1 o 2 repeticiones en reserva, y sube el peso cuando completes el máximo de repeticiones en todas las series.</p>
+  return `<div class="box"><h2>Tu semana de ejercicio</h2><p class="hint">1 hora al día. Cada músculo se trabaja 2 veces por semana, con unas 10 series semanales. En cada ejercicio: termina cada serie dejando 1 o 2 repeticiones en reserva, y sube el peso cuando completes el máximo de repeticiones en todas las series.</p>
   <ul class="wk">${[1,2,3,4,5,6,0].map(n=>`<li class="${n===td?"on":""}"><span>${DIAS[n]}</span><b>${esc((S.rutina[n]||{}).t||"—")}</b></li>`).join("")}</ul></div>`}
 function vManana(){const now=new Date(),tk=addDays(now,1),t=day(key(tk));t.more=t.more||[];
   const vag=[...t.tasks,...t.more].map(x=>x.t.trim()).filter(x=>x&&x.split(/\s+/).length<=2);
@@ -611,7 +612,7 @@ function pinBox(){const pm=lsGet("midia-pinmode")||"nunca",o=[["nunca","Recordar
 let bip=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("acceso").innerHTML=`<button class="ib" data-act="pwa">Instalar app</button>`});
 window.addEventListener("appinstalled",()=>{bip=null;$("acceso").innerHTML=""});
-const VERSION="9";
+const VERSION="10";
 if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}
