@@ -58,7 +58,7 @@ ul{list-style:none;margin:0;padding:0}
 .chk.on{background:var(--ok);border-color:var(--ok)}
 .task{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .task .num{font-family:var(--se);font-size:22px;color:var(--mute);width:18px;flex:none;text-align:center;line-height:1}
-input[type=text],input[type=time],textarea{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:46px;transition:border-color .2s,background .2s}
+input[type=text],input[type=time],input[type=email],input[type=password],textarea{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:46px;transition:border-color .2s,background .2s}
 input[type=text]:focus,textarea:focus{background:var(--sf);border-color:var(--ac)}
 input::placeholder,textarea::placeholder{color:var(--mute)}
 textarea{min-height:100px;resize:vertical}
@@ -156,10 +156,10 @@ function streak(){const now=new Date();let n=0,i=(score(key(now))??0)>=70?0:1;
   for(;;i++){const s=score(key(addDays(now,-i)));if(s!==null&&s>=70)n++;else break}return n}
 
 let saving=false,again=false,tmr;
-function persist(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(push,700);header()}
-async function push(){if(!ref)return;if(saving){again=true;return}saving=true;
-  try{await ref.set(JSON.parse(JSON.stringify(S)));setStatus("Guardado en tu cuenta: lo ves igual en el computador y en el celular.")}
-  catch(e){setStatus("No se pudo guardar en tu cuenta; quedó guardado en este equipo.")}
+function persist(){S.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(push,700);header()}
+async function push(){if(!sess)return;if(saving){again=true;return}saving=true;
+  try{await pushNow();syncOk()}
+  catch(e){setStatus("Sin conexión: quedó guardado en este dispositivo y se sincroniza cuando vuelva el internet.")}
   saving=false;if(again){again=false;push()}}
 
 function curBlock(now){const m=now.getHours()*60+now.getMinutes();let c=-1;
@@ -223,6 +223,7 @@ function vAjustes(){const rows=S.schedule.map((b,i)=>`<div class="ed"><input typ
   return `<div class="grid"><section><div class="box"><h2>Mi horario</h2><p class="hint">Cambia horas y bloques a tu medida. Se ordenan por hora solos.</p>${rows}<button class="btn ghost" data-act="sadd">+ Agregar bloque</button></div></section>
   <aside><div class="box"><h2>Mis hábitos</h2><div class="chips" style="margin-bottom:12px">${hab}</div><div class="row"><input type="text" id="newHab" placeholder="Nuevo hábito" style="flex:1"><button class="btn" data-act="hadd">Agregar</button></div></div>
   ${DK&&DK.notification?`<div class="box"><h2>Recordatorio de la noche</h2><p class="hint">A las 9:00 p. m., si no has escrito lo de mañana, la app te avisa. Funciona mientras la app esté abierta.</p>${notifSt==="granted"?`<p style="margin:0;font-weight:700">Activado ✓</p>`:notifSt==="denied"?`<button class="btn ghost" data-act="nman">Revisar permisos</button>`:`<button class="btn" data-act="nreq">Activar recordatorio</button>`}</div>`:""}
+  ${syncBox()}
   <div class="box"><h2>Instalar la app</h2><p class="hint">Se instala una sola vez y se abre como cualquier app, con su ícono y sin internet.</p>
   <p style="margin:0 0 6px;font-weight:600">Android (Chrome)</p><ol class="steps"><li>Abre el link en Chrome.</li><li>Toca ⋮ y elige <b>Instalar app</b>.</li></ol>
   <p style="margin:12px 0 6px;font-weight:600">iPhone (Safari)</p><ol class="steps"><li>Abre el link en Safari.</li><li>Toca Compartir y elige <b>Agregar a pantalla de inicio</b>.</li></ol>
@@ -261,6 +262,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="nreq"){DK.permissions.request(["notifications"]).then(m=>{notifSt=m.notifications;render();nightPing()}).catch(()=>{});return}
   if(a==="nman"){DK.permissions.manage().then(()=>DK.permissions.state("notifications")).then(s=>{notifSt=s;render()}).catch(()=>{});return}
   if(a==="pwa"){if(bip){bip.prompt();bip.userChoice.finally(()=>{bip=null;$("acceso").innerHTML=""})}return}
+  if(a==="sup"||a==="sin"){authGo(a==="sup");return}
+  if(a==="sout"){sess=null;try{localStorage.removeItem("midia-sess")}catch(x){}render();setStatus("Sesión cerrada. Tus datos siguen en este dispositivo.");return}
+  if(a==="snow"){sync(false);return}
   if(a==="bcopy"){const t=JSON.stringify(S);navigator.clipboard.writeText(t).then(()=>{$("bmsg").textContent="Copiado ✓"}).catch(()=>{$("bin").value=t;$("bmsg").textContent="Selecciona y copia el texto de arriba."});return}
   if(a==="bload"){try{const o=JSON.parse($("bin").value);if(!o||!o.days)throw 0;S=Object.assign(fresh(),o);persist();render();$("bmsg").textContent="Restaurado ✓"}catch(x){$("bmsg").textContent="Ese texto no es un respaldo válido."}return}
   if(a==="start"){d.started=pad(now.getHours())+":"+pad(now.getMinutes());view="hoy";window.scrollTo(0,0)}
@@ -313,7 +317,40 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="pinf")return;e.pr
   else if(await hash(v)===lsGet(PK))unlock();else lockScreen("open","PIN incorrecto.")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pin]");if(!b)return;const a=b.dataset.pin;
   if(a==="forgot")lockScreen("forgot");else if(a==="back")lockScreen("open");
-  else if(a==="wipe"){try{localStorage.removeItem(LS);localStorage.removeItem(PK)}catch(x){}S=fresh();render();lockScreen("set")}});
+  else if(a==="wipe"){try{localStorage.removeItem(LS);localStorage.removeItem(PK);localStorage.removeItem("midia-sess")}catch(x){}sess=null;S=fresh();render();lockScreen("set")}});
+const SB="https://fcebvpkppxqevlmesznm.supabase.co",SK="sb_publishable_FhQelDVzCDumOGa64OozPQ_X4HlXY03";
+let sess=null,lastSync="";try{sess=JSON.parse(lsGet("midia-sess")||"null")}catch(e){}
+async function sbAuth(path,body){const r=await fetch(SB+"/auth/v1/"+path,{method:"POST",headers:{apikey:SK,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||("Error "+r.status));return j}
+function keep(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-120)*1000,uid:j.user.id,email:j.user.email};lsSet("midia-sess",JSON.stringify(sess))}
+async function tok(){if(!sess)return null;if(Date.now()>sess.exp)keep(await sbAuth("token?grant_type=refresh_token",{refresh_token:sess.rt}));return sess.at}
+async function rest(method,q,body,extra){const t=await tok();const r=await fetch(SB+"/rest/v1/estado"+q,{method,headers:Object.assign({apikey:SK,Authorization:"Bearer "+t,"Content-Type":"application/json"},extra||{}),body:body?JSON.stringify(body):undefined});
+  if(r.status===401){throw new Error("auth")}if(!r.ok)throw new Error("Error "+r.status);return method==="GET"?r.json():null}
+async function pushNow(){await rest("POST","?on_conflict=user_id",{user_id:sess.uid,data:S,updated_at:new Date().toISOString()},{Prefer:"resolution=merge-duplicates,return=minimal"})}
+function syncOk(){lastSync=pad(new Date().getHours())+":"+pad(new Date().getMinutes());setStatus("Sincronizado con tu cuenta ("+sess.email+") a las "+lastSync+".");if(view==="ajustes"&&!document.activeElement.matches("input,textarea"))render()}
+let syncBusy=false;
+async function sync(preferRemote){if(!sess||syncBusy)return;syncBusy=true;
+  try{const rows=await rest("GET","?select=data");const rem=rows&&rows[0]&&rows[0].data;
+    if(rem&&(preferRemote||(rem.updated||0)>(S.updated||0))){S=Object.assign(fresh(),rem);lsSet(LS,JSON.stringify(S));const a=document.activeElement;if(!(a&&a.matches("input,textarea")))render()}
+    else if(!rem||(S.updated||0)>(rem.updated||0))await pushNow();
+    syncOk()}
+  catch(e){if(e.message==="auth"){sess=null;try{localStorage.removeItem("midia-sess")}catch(x){}setStatus("Tu sesión venció. Entra de nuevo en Ajustes para seguir sincronizando.")}
+    else setStatus("Sin conexión: tus cambios quedan en este dispositivo y se sincronizan cuando vuelva el internet.")}
+  syncBusy=false}
+function syncBox(){return sess?`<div class="box"><h2>Sincronización</h2><p class="hint">Conectado como <b>${esc(sess.email)}</b>. Lo que hagas aquí aparece en tus otros dispositivos.${lastSync?" Última vez: "+lastSync+".":""}</p><div class="row"><button class="btn" data-act="snow">Sincronizar ahora</button><button class="btn ghost" data-act="sout">Cerrar sesión</button></div></div>`
+  :`<div class="box"><h2>Sincronizar PC y celular</h2><p class="hint">Crea tu cuenta en un dispositivo y entra con la misma en el otro. Tus datos solo los ves tú.</p>
+  <input type="email" id="semail" placeholder="Tu correo" autocomplete="email" style="margin-bottom:8px"><input type="password" id="spass" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="sin">Entrar</button><button class="btn ghost" data-act="sup">Crear cuenta</button></div><p id="smsg" class="hint" style="margin:10px 0 0"></p></div>`}
+async function authGo(signup){const em=$("semail").value.trim(),pw=$("spass").value,m=$("smsg");
+  if(!em||pw.length<6){m.textContent="Escribe tu correo y una contraseña de al menos 6 caracteres.";return}
+  m.textContent=signup?"Creando tu cuenta…":"Entrando…";
+  try{let j=signup?await sbAuth("signup",{email:em,password:pw}):await sbAuth("token?grant_type=password",{email:em,password:pw});
+    if(!j.access_token)j=await sbAuth("token?grant_type=password",{email:em,password:pw});
+    keep(j);await sync(!signup);render()}
+  catch(e){const t=String(e.message||"");m.textContent=/registered|already/i.test(t)?"Ese correo ya tiene cuenta: toca Entrar.":/invalid/i.test(t)?"Correo o contraseña incorrectos.":"No se pudo: "+t}}
+window.addEventListener("online",()=>sync(false));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync(false)});
+setInterval(()=>sync(false),120000);
 let bip=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("acceso").innerHTML=`<button class="ib" data-act="pwa">Instalar app</button>`});
 window.addEventListener("appinstalled",()=>{bip=null;$("acceso").innerHTML=""});
@@ -324,6 +361,7 @@ render();
 setStatus("Tus datos se guardan solo en este dispositivo. Haz un respaldo de vez en cuando en Ajustes.");
 let okS=false;try{okS=sessionStorage.getItem("midia-ok")==="1"}catch(e){}
 if(!lsGet(PK))lockScreen("set");else if(!okS)lockScreen("open");
+if(sess)sync(false);else setStatus("Tus datos están en este dispositivo. Para verlos también en el PC o el celular, conecta tu cuenta en Ajustes.");
 }
 </script>
 </body></html>
