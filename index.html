@@ -221,6 +221,7 @@ function vAjustes(){const rows=S.schedule.map((b,i)=>`<div class="ed"><input typ
   return `<div class="grid"><section><div class="box"><h2>Mi horario</h2><p class="hint">Cambia horas y bloques a tu medida. Se ordenan por hora solos.</p>${rows}<button class="btn ghost" data-act="sadd">+ Agregar bloque</button></div></section>
   <aside><div class="box"><h2>Mis hábitos</h2><div class="chips" style="margin-bottom:12px">${hab}</div><div class="row"><input type="text" id="newHab" placeholder="Nuevo hábito" style="flex:1"><button class="btn" data-act="hadd">Agregar</button></div></div>
   ${DK&&DK.notification?`<div class="box"><h2>Recordatorio de la noche</h2><p class="hint">A las 9:00 p. m., si no has escrito lo de mañana, la app te avisa. Funciona mientras la app esté abierta.</p>${notifSt==="granted"?`<p style="margin:0;font-weight:700">Activado ✓</p>`:notifSt==="denied"?`<button class="btn ghost" data-act="nman">Revisar permisos</button>`:`<button class="btn" data-act="nreq">Activar recordatorio</button>`}</div>`:""}
+  ${pinBox()}
   ${syncBox()}
   <div class="box"><h2>Instalar la app</h2><p class="hint">Se instala una sola vez y se abre como cualquier app, con su ícono y sin internet.</p>
   <p style="margin:0 0 6px;font-weight:600">Android (Chrome)</p><ol class="steps"><li>Abre el link en Chrome.</li><li>Toca ⋮ y elige <b>Instalar app</b>.</li></ol>
@@ -261,6 +262,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="nreq"){DK.permissions.request(["notifications"]).then(m=>{notifSt=m.notifications;render();nightPing()}).catch(()=>{});return}
   if(a==="nman"){DK.permissions.manage().then(()=>DK.permissions.state("notifications")).then(s=>{notifSt=s;render()}).catch(()=>{});return}
   if(a==="pwa"){if(bip){bip.prompt();bip.userChoice.finally(()=>{bip=null;$("acceso").innerHTML=""})}return}
+  if(a==="pinm"){lsSet("midia-pinmode",b.dataset.v);render();return}
+  if(a==="pinchg"){lockScreen("verify");return}
   if(a==="sup"||a==="sin"){authGo(a==="sup");return}
   if(a==="sout"){sess=null;try{localStorage.removeItem("midia-sess")}catch(x){}render();setStatus("Sesión cerrada. Tus datos siguen en este dispositivo.");return}
   if(a==="snow"){sync(false);return}
@@ -304,13 +307,14 @@ async function hash(p){const b=await crypto.subtle.digest("SHA-256",new TextEnco
 let firstPin="";
 function lockScreen(mode,msg){const el=$("lock");
   if(mode==="forgot")el.innerHTML=`<div class="ini"><p class="q" style="font-size:clamp(30px,5vw,44px)">Sin el PIN no se puede entrar.</p><p class="lbl">Si sigues, se borran todos los datos de este dispositivo y creas un PIN nuevo. No se puede deshacer.</p><div class="row" style="margin-top:28px;gap:12px"><button class="go" data-pin="wipe">Borrar y empezar de nuevo</button><button class="ib" data-pin="back">Cancelar</button></div></div>`;
-  else el.innerHTML=`<div class="ini"><p class="lbl">Mi Día</p><p class="q">${{set:"Crea tu PIN de 4 números",confirm:"Repite tu PIN",open:"Escribe tu PIN"}[mode]}</p>
+  else el.innerHTML=`<div class="ini"><p class="lbl">Mi Día</p><p class="q">${{set:"Crea tu PIN de 4 números",confirm:"Repite tu PIN",open:"Escribe tu PIN",verify:"Escribe tu PIN actual"}[mode]}</p>
   <form id="pinf" class="row" style="gap:12px" autocomplete="off"><input id="pin" class="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="PIN de 4 números"><button class="go">${mode==="open"?"Entrar":"Seguir"}</button></form>
   <p class="lbl" style="margin-top:14px;min-height:1.5em">${esc(msg||"")}</p>${mode==="open"?`<button class="ib" data-pin="forgot">Olvidé mi PIN</button>`:""}</div>`;
   el.dataset.mode=mode;el.hidden=false;const i=$("pin");if(i)setTimeout(()=>i.focus(),50)}
-function unlock(){try{sessionStorage.setItem("midia-ok","1")}catch(e){}$("lock").hidden=true;render()}
+function unlock(){try{sessionStorage.setItem("midia-ok","1")}catch(e){}lsSet("midia-unlock",key(new Date()));$("lock").hidden=true;render()}
 document.addEventListener("submit",async e=>{if(e.target.id!=="pinf")return;e.preventDefault();const v=$("pin").value,m=$("lock").dataset.mode;
   if(!/^\d{4}$/.test(v)){lockScreen(m,"Deben ser 4 números.");return}
+  if(m==="verify"){if(await hash(v)===lsGet(PK))lockScreen("set");else lockScreen("verify","PIN incorrecto.");return}
   if(m==="set"){firstPin=v;lockScreen("confirm")}
   else if(m==="confirm"){if(v!==firstPin){firstPin="";lockScreen("set","No coinciden. Intenta otra vez.");return}lsSet(PK,await hash(v));unlock()}
   else if(await hash(v)===lsGet(PK))unlock();else lockScreen("open","PIN incorrecto.")});
@@ -350,6 +354,8 @@ async function authGo(signup){const em=$("semail").value.trim(),pw=$("spass").va
 window.addEventListener("online",()=>sync(false));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync(false)});
 setInterval(()=>sync(false),120000);
+function pinBox(){const pm=lsGet("midia-pinmode")||"nunca",o=[["nunca","Recordarlo en este dispositivo"],["dia","Pedirlo una vez al día"],["siempre","Pedirlo cada vez"]];
+  return `<div class="box"><h2>PIN</h2><p class="hint">Elige cuándo te pide el PIN en este dispositivo.</p><div class="chips">${o.map(([v,t])=>`<button class="chip ${pm===v?"on":""}" data-act="pinm" data-v="${v}">${t}</button>`).join("")}</div><button class="btn ghost" data-act="pinchg" style="margin-top:14px">Cambiar PIN</button></div>`}
 let bip=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("acceso").innerHTML=`<button class="ib" data-act="pwa">Instalar app</button>`});
 window.addEventListener("appinstalled",()=>{bip=null;$("acceso").innerHTML=""});
@@ -359,7 +365,8 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 render();
 setStatus("Tus datos se guardan solo en este dispositivo. Haz un respaldo de vez en cuando en Ajustes.");
 let okS=false;try{okS=sessionStorage.getItem("midia-ok")==="1"}catch(e){}
-if(!lsGet(PK))lockScreen("set");else if(!okS)lockScreen("open");
+const pm=lsGet("midia-pinmode")||"nunca";
+if(!lsGet(PK))lockScreen("set");else if(!okS&&!(pm==="nunca"||(pm==="dia"&&lsGet("midia-unlock")===key(new Date()))))lockScreen("open");
 if(sess)sync(false);else setStatus("Tus datos están en este dispositivo. Para verlos también en el PC o el celular, conecta tu cuenta en Ajustes.");
 }
 </script>
