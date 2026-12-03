@@ -241,9 +241,10 @@ function showInicio(){const now=new Date(),d=day(key(now)),el=$("inicio");if(d.s
 function accessBtn(st){const a=$("acceso");if(!DK||!a)return;const open=st==="installed"&&DK.install.open;
   a.innerHTML=open?`<button class="ib" data-act="inst">Abrir la app</button>`:st==="available"?`<button class="ib" data-act="inst">Instalar como app en el computador</button>`:""}
 function icon(){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
-  x.fillStyle="#1f45ff";x.beginPath();x.roundRect(0,0,256,256,56);x.fill();
-  x.fillStyle="#ffd23f";x.beginPath();x.roundRect(48,150,160,40,12);x.fill();
-  x.strokeStyle="#fff";x.lineWidth=26;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(70,92);x.lineTo(110,128);x.lineTo(186,56);x.stroke();
+  x.fillStyle="#0b0c0a";x.fillRect(0,0,256,256);const g=x.createRadialGradient(128,-20,10,128,-20,200);g.addColorStop(0,"rgba(150,190,30,.6)");g.addColorStop(1,"rgba(150,190,30,0)");x.fillStyle=g;x.fillRect(0,0,256,256);
+  x.lineWidth=28;x.lineCap="round";x.strokeStyle="#2a2e25";x.beginPath();x.arc(128,128,70,0,Math.PI*2);x.stroke();
+  x.strokeStyle="#c8f135";x.shadowColor="rgba(200,241,53,.6)";x.shadowBlur=18;x.beginPath();x.arc(128,128,70,-Math.PI/2,Math.PI);x.stroke();
+  x.shadowBlur=0;x.fillStyle="#f5f8ee";x.beginPath();x.arc(128,128,13,0,Math.PI*2);x.fill();
   return c.toDataURL("image/png")}
 function nightPing(){if(!DK||!DK.notification||notifSt!=="granted")return;const now=new Date(),k=key(now);
   if(now.getHours()<21)return;let last="";try{last=localStorage.getItem("midia-ping")||""}catch(e){}if(last===k)return;
